@@ -5,9 +5,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"typun/internal/auth"
 	"typun/internal/config"
 	"typun/internal/db"
 	"typun/internal/handler"
+	"typun/internal/handler/admin"
 	"typun/internal/option"
 	"typun/internal/render"
 	"typun/internal/repo"
@@ -23,6 +25,10 @@ func main() {
 	}
 	db.Seed(gdb)
 
+	if user, pass := db.SeedAdmin(gdb); user != "" && pass != "" {
+		log.Printf("已创建首个管理员 用户名=%s 密码=%s （请登录后尽快修改）", user, pass)
+	}
+
 	opts := option.New(gdb)
 	if err := opts.SeedDefaults(option.SiteDefaults, "site"); err != nil {
 		log.Fatalf("seed options: %v", err)
@@ -33,11 +39,17 @@ func main() {
 	r := render.New(cfg.TemplateDir)
 	r.Load("index.html", "articles.html", "article.html", "works.html",
 		"links.html", "guestbook.html", "about.html", "404.html")
+	// 后台：自包含登录页 + layout 页面
+	r.LoadStandalone("admin/login.html")
+	r.LoadWithLayout("admin/layout.html",
+		"admin/dashboard.html", "admin/users.html", "admin/user_form.html")
 
 	store := repo.New(gdb)
 	site := handler.NewSite(store, opts, r)
+	authSvc := auth.New(gdb)
+	adminH := admin.New(store, authSvc, opts, r)
 
-	engine := router.New(site, cfg.StaticDir)
+	engine := router.New(router.Deps{Site: site, Admin: adminH, Auth: authSvc}, cfg.StaticDir)
 
 	log.Printf("typun listening on %s (db=%s)", cfg.Addr, cfg.DBPath)
 	if err := engine.Run(cfg.Addr); err != nil {

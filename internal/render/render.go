@@ -30,6 +30,48 @@ func (r *Renderer) Load(names ...string) {
 	}
 }
 
+// LoadWithLayout 用自定义 layout 加载页面（后台使用 admin/layout.html）。
+func (r *Renderer) LoadWithLayout(layout string, names ...string) {
+	for _, name := range names {
+		r.pages[name] = template.Must(template.ParseFiles(
+			filepath.Join(r.dir, layout),
+			filepath.Join(r.dir, name),
+		))
+	}
+}
+
+// Has 判断某页面是否已加载。
+func (r *Renderer) Has(name string) bool {
+	_, ok := r.pages[name]
+	return ok
+}
+
+// LoadStandalone 加载自包含整页模板（如登录页，无 layout）。
+func (r *Renderer) LoadStandalone(names ...string) {
+	for _, name := range names {
+		r.pages[name] = template.Must(template.ParseFiles(filepath.Join(r.dir, name)))
+	}
+}
+
+// RenderStandalone 渲染自包含整页（执行其唯一模板）。
+func (r *Renderer) RenderStandalone(c *gin.Context, name string, status int, data gin.H) {
+	t := r.pages[name]
+	c.Status(status)
+	// 自包含页面没有 {{define}}，直接执行第一个模板。
+	if err := t.Execute(c.Writer, data); err != nil {
+		http.Error(c.Writer, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// RenderLayout 用指定 layout 名称渲染整页。layout 传文件相对路径（如 admin/layout.html），
+// 内部按 ParseFiles 的基名（layout.html）执行命名模板。
+func (r *Renderer) RenderLayout(c *gin.Context, name, layout string, status int, data gin.H) {
+	c.Status(status)
+	if err := r.pages[name].ExecuteTemplate(c.Writer, filepath.Base(layout), data); err != nil {
+		http.Error(c.Writer, err.Error(), http.StatusInternalServerError)
+	}
+}
+
 // Page 组装页面公共字段（导航高亮 + 标题）。
 func Page(nav, title string, data gin.H) gin.H {
 	data["Nav"] = nav

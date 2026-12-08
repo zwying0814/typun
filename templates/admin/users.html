@@ -1,0 +1,33 @@
+{{define "content"}}
+<div style="display:flex;align-items:center;justify-content:space-between;">
+  <h1 class="page" style="margin:0 0 18px;">用户管理</h1>
+  <a class="btn" href="/admin/users/new">+ 新建用户</a>
+</div>
+<div class="card" style="padding:0;">
+  <table>
+    <thead><tr><th>ID</th><th>用户名</th><th>显示名</th><th>邮箱</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Users}}
+      <tr>
+        <td>{{.ID}}</td>
+        <td>{{.Name}}</td>
+        <td>{{.ScreenName}}</td>
+        <td class="muted">{{.Mail}}</td>
+        <td><span class="badge">{{.Role}}</span></td>
+        <td>{{.Status}}</td>
+        <td>
+          <a class="btn ghost sm" href="/admin/users/{{.ID}}/edit">编辑</a>
+          <form class="inline" action="/admin/users/{{.ID}}/delete" method="post"
+                onsubmit="return confirm('确定删除该用户？');">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <button class="btn danger sm" type="submit">删除</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="7" class="muted" style="text-align:center;padding:24px;">暂无用户</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

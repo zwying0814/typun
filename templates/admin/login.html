@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 · {{.Site.Title}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:#f6f5f2; color:#2b2a27; }
+    .box { width:340px; background:#fff; border:1px solid #e5e2da; border-radius:12px; padding:28px 26px; box-shadow:0 8px 30px rgba(0,0,0,.05); }
+    .box h1 { font-size:19px; margin:0 0 4px; }
+    .box p.sub { color:#8a877e; font-size:12px; margin:0 0 20px; }
+    label { display:block; margin-bottom:14px; }
+    label span { display:block; font-size:12px; color:#8a877e; margin-bottom:5px; }
+    input { width:100%; padding:10px 12px; border:1px solid #e5e2da; border-radius:8px; font-size:14px; }
+    .btn { width:100%; background:#c0623c; color:#fff; border:0; border-radius:8px; padding:11px; font-size:14px; cursor:pointer; margin-top:6px; }
+    .btn:hover { opacity:.9; }
+    .alert { background:#fbe9e7; color:#c0392b; border:1px solid #f3c9c2; padding:9px 12px; border-radius:8px; font-size:13px; margin-bottom:16px; }
+    .home { display:block; text-align:center; margin-top:16px; font-size:12px; color:#8a877e; }
+  </style>
+</head>
+<body>
+  <form class="box" action="/admin/login" method="post">
+    <h1>登录后台</h1>
+    <p class="sub">{{.Site.Title}}</p>
+    {{if .Error}}<div class="alert">{{.Error}}</div>{{end}}
+    <label><span>用户名</span><input type="text" name="name" value="{{.Name}}" autocomplete="username" required autofocus></label>
+    <label><span>密码</span><input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">登录</button>
+    <a class="home" href="/">← 返回首页</a>
+  </form>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{{define "content"}}
+<h1 class="page">{{if eq .Mode "edit"}}编辑用户{{else}}新建用户{{end}}</h1>
+<div class="card">
+  {{if .Error}}<div class="alert err">{{.Error}}</div>{{end}}
+  {{if eq .Mode "edit"}}
+  <form action="/admin/users/{{.Edit.ID}}/edit" method="post">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="field"><span>用户名（不可修改）</span>
+      <input type="text" value="{{.Edit.Name}}" disabled>
+    </label>
+    <label class="field"><span>显示名</span>
+      <input type="text" name="screen_name" value="{{.Edit.ScreenName}}">
+    </label>
+    <label class="field"><span>邮箱</span>
+      <input type="email" name="mail" value="{{.Edit.Mail}}">
+    </label>
+    <label class="field"><span>角色</span>
+      <select name="role">
+        {{$cur := .Edit.Role}}
+        {{range .Roles}}<option value="{{.Value}}" {{if eq .Value $cur}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    </label>
+    <label class="field"><span>新密码（留空则不修改）</span>
+      <input type="password" name="password" autocomplete="new-password">
+    </label>
+    <button class="btn" type="submit">保存</button>
+    <a class="btn ghost" href="/admin/users">取消</a>
+  </form>
+  {{else}}
+  <form action="/admin/users/new" method="post">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="field"><span>用户名（登录用）</span>
+      <input type="text" name="name" value="{{.Name}}" required>
+    </label>
+    <label class="field"><span>显示名（留空同用户名）</span>
+      <input type="text" name="screen_name">
+    </label>
+    <label class="field"><span>邮箱</span>
+      <input type="email" name="mail">
+    </label>
+    <label class="field"><span>角色</span>
+      <select name="role">
+        {{range .Roles}}<option value="{{.Value}}">{{.Label}}</option>{{end}}
+      </select>
+    </label>
+    <label class="field"><span>密码</span>
+      <input type="password" name="password" autocomplete="new-password" required>
+    </label>
+    <button class="btn" type="submit">创建</button>
+    <a class="btn ghost" href="/admin/users">取消</a>
+  </form>
+  {{end}}
+</div>
+{{end}}

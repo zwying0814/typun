@@ -1,0 +1,16 @@
+{{define "content"}}
+<h1 class="page">仪表盘</h1>
+<div class="card">
+  <p>欢迎，<b>{{.User.ScreenName}}</b>。这里是 {{.Site.Title}} 的管理后台。</p>
+</div>
+<div style="display:flex;gap:18px;flex-wrap:wrap;">
+  <div class="card" style="flex:1;min-width:180px;">
+    <div class="muted" style="font-size:12px;">已发布文章</div>
+    <div style="font-size:30px;margin-top:8px;">{{.Stats.Articles}}</div>
+  </div>
+  <div class="card" style="flex:1;min-width:180px;">
+    <div class="muted" style="font-size:12px;">用户数</div>
+    <div style="font-size:30px;margin-top:8px;">{{.Stats.Users}}</div>
+  </div>
+</div>
+{{end}}

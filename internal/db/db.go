@@ -30,7 +30,7 @@ func Init(path string) (*gorm.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := gdb.AutoMigrate(&model.Article{}, &model.Comment{}, &model.Meta{}, &model.Relationship{}, &model.Option{}); err != nil {
+	if err := gdb.AutoMigrate(&model.Article{}, &model.Comment{}, &model.Meta{}, &model.Relationship{}, &model.Option{}, &model.User{}, &model.Session{}); err != nil {
 		return nil, err
 	}
 	DB = gdb
