@@ -1,0 +1,64 @@
+{{define "content"}}
+<div class="container narrow">
+  <article class="article-page" data-reveal>
+    <div class="article-top">
+      <a href="/articles" class="article-back">← 所有文章</a>
+      <span class="article-badge"># {{.Article.Category}}</span>
+    </div>
+
+    <h1 class="article-title">{{.Article.Title}}</h1>
+
+    <div class="article-meta">
+      <span>{{.Article.Emoji}}</span>
+      <span>阿卷</span>
+      <span class="dot">·</span>
+      <time>{{.Article.Date}}</time>
+      <span class="dot">·</span>
+      <span>{{.Article.ContentType}}</span>
+    </div>
+
+    <div class="article-taxonomy">
+      {{range .Article.Categories}}<a class="meta-chip" href="/category/{{.Slug}}"># {{.Name}}</a>{{end}}
+      {{range .Article.Tags}}<a class="meta-chip tag" href="/tag/{{.Slug}}"># {{.Name}}</a>{{end}}
+    </div>
+
+    <div class="article-content">{{.Article.ContentHTML}}</div>
+  </article>
+
+  <section class="comments" data-reveal="0.05">
+    <h2 class="comments-title">评论</h2>
+
+    {{template "comments" .}}
+
+    <form class="guestbook-form comment-form"
+          data-fragment-form
+          data-fragment-target="#comment-list"
+          action="/articles/{{.Article.Slug}}/comments"
+          method="post">
+      <div class="comment-form-row">
+        <input type="text" name="author" placeholder="你的名字（可留空）" />
+        <input type="email" name="mail" placeholder="邮箱（可选，不公开）" />
+      </div>
+      <textarea name="content" rows="3" placeholder="说点什么吧…" required></textarea>
+      <button type="submit">发表评论</button>
+    </form>
+  </section>
+</div>
+{{end}}
+
+{{define "comments"}}
+<div id="comment-list" data-stagger>
+  {{range .Article.Comments}}
+  <div class="comment-item">
+    <div class="comment-head">
+      <span class="comment-avatar">{{.Initial}}</span>
+      <span class="comment-author">{{.Author}}</span>
+      <span class="comment-time">{{.Date}}</span>
+    </div>
+    <p class="comment-text">{{.Content}}</p>
+  </div>
+  {{else}}
+  <div class="comment-empty">还没有评论，来抢沙发吧 🎉</div>
+  {{end}}
+</div>
+{{end}}

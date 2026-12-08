@@ -1,0 +1,29 @@
+{{define "content"}}
+<div class="container">
+  <header style="padding-bottom:8px;">
+    <h1 class="page-title">作品</h1>
+    <div class="page-desc">一些正在做、做过和想做的项目。大多是自用工具，也顺便练习界面与交互。</div>
+    <p style="margin-top:8px;font-size:11px;color:rgba(124,122,115,.8);">共 {{len .Projects}} 个项目</p>
+  </header>
+
+  <div class="card-grid" style="margin-top:24px;" data-stagger>
+    {{range .Projects}}
+    <a href="/works" class="card">
+      <div class="card-top">
+        <span class="card-mark" aria-hidden="true">{{.Mark}}</span>
+        <div style="min-width:0;">
+          <h3>{{.Name}}</h3>
+          <div class="card-tags">
+            {{range .Tags}}<span>{{.}}</span>{{end}}
+          </div>
+        </div>
+      </div>
+      <p class="card-desc">{{.Description}}</p>
+      <span class="card-cta">查看项目 <span>→</span></span>
+    </a>
+    {{end}}
+  </div>
+
+  <p style="margin-top:20px;font-size:11px;color:rgba(124,122,115,.6);">更多项目还在整理中。</p>
+</div>
+{{end}}

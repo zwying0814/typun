@@ -1,0 +1,29 @@
+{{define "content"}}
+<div class="container">
+  <header style="padding-bottom:8px;" data-reveal>
+    <h1 class="page-title">留言板</h1>
+    <p class="page-desc">路过的话，留句话吧。可以聊技术，也可以聊生活。</p>
+  </header>
+
+  <form class="guestbook-form" data-reveal="0.05" data-fragment-form data-fragment-target="#msg-list" action="/guestbook" method="post">
+    <input type="text" name="name" placeholder="你的名字（可留空）" />
+    <textarea name="message" rows="3" placeholder="说点什么吧…" required></textarea>
+    <button type="submit">留下足迹</button>
+  </form>
+
+  {{template "msglist" .}}
+</div>
+{{end}}
+
+{{define "msglist"}}
+<div id="msg-list" data-stagger>
+  {{range .Messages}}
+  <div class="msg-item">
+    <div class="msg-head"><span>{{.Name}}</span><span class="time">{{.Time}}</span></div>
+    <p>{{.Text}}</p>
+  </div>
+  {{else}}
+  <div class="msg-item" style="text-align:center;color:var(--muted);font-size:12px;">还没有留言，来抢第一层吧 🎉</div>
+  {{end}}
+</div>
+{{end}}

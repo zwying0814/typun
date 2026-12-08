@@ -1,0 +1,22 @@
+# 构建产物
+/tmp/
+*.exe
+typun
+
+# 数据库与运行数据
+/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 日志
+*.log
+
+# 环境与编辑器
+.env
+.env.local
+.idea/
+.vscode/
+*.swp
+.DS_Store

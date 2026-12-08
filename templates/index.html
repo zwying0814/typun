@@ -1,0 +1,91 @@
+{{define "content"}}
+<div class="container">
+  <section class="hero" data-reveal>
+    <div>
+      <h1>Hi 👋, I'm Veen</h1>
+      <div class="hero-intro">
+        <p>你好呀，我是Veen! 你也可以叫我<strong>阿卷</strong>哦！</p>
+        <p class="en" lang="en">Hey! I'm Veen! Or just call me Juan if you prefer~</p>
+      </div>
+      <div class="hero-bio">
+        <p>大模型善后工程师🧑‍💻，技术理想主义🤯，一个并没有太高物质欲望的人类🤖。 古法编程教会我敬畏代码，Vibe Coding 教会我敬畏时间。</p>
+        <p class="en" lang="en">LLM cleanup engineer 🧑‍💻 · Tech idealist 🤯 · A human with low material desires 🤖 Old-school coding taught me to revere the code; Vibe Coding taught me to revere time.</p>
+      </div>
+      <div class="social-links">
+        <a href="https://github.com/zwying0814" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m8 8-4 4 4 4M16 8l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          GitHub
+        </a>
+        <a href="mailto:hi@example.com">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Email
+        </a>
+        <a href="/articles">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 7h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          文章
+        </a>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <div class="profile-tile">
+        <img src="/static/images/veen.webp" alt="Veen（阿卷）的头像" width="200" height="200" />
+        <div class="profile-status">
+          <span class="badge" role="img" aria-label="当前状态：Vibe Coding" title="Vibe Coding">💻</span>
+          <span class="tip">Vibe Coding</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-reveal="0.05">
+    <div class="section-header">
+      <h2><span class="icon" aria-hidden="true">✨</span>最近更新</h2>
+      <a href="/articles">查看更多 →</a>
+    </div>
+    <div class="post-list" data-stagger>
+      {{range .Posts}}
+      <a href="/articles/{{.Slug}}" class="post-row">
+        <div class="left">
+          <span class="emoji" aria-hidden="true">{{.Emoji}}</span>
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="title">{{.Title}}</span>
+              <span class="category"># {{.Category}}</span>
+            </div>
+          </div>
+        </div>
+        <div class="date">
+          <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><rect x="4" y="5.5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          {{.Date}}
+        </div>
+      </a>
+      {{end}}
+    </div>
+  </section>
+
+  <section class="section" data-reveal="0.1">
+    <div class="section-header">
+      <h2><span class="icon" aria-hidden="true">🚀</span>我的作品</h2>
+      <a href="/works">查看更多 →</a>
+    </div>
+    <div class="card-grid" data-stagger>
+      {{range .Projects}}
+      <a href="/works" class="card">
+        <div class="card-top">
+          <span class="card-mark" aria-hidden="true">{{.Mark}}</span>
+          <div style="min-width:0;">
+            <h3>{{.Name}}</h3>
+            <div class="card-tags">
+              {{range .Tags}}<span>{{.}}</span>{{end}}
+            </div>
+          </div>
+        </div>
+        <p class="card-desc">{{.Description}}</p>
+        <span class="card-cta">查看项目 <span>→</span></span>
+      </a>
+      {{end}}
+    </div>
+  </section>
+</div>
+{{end}}
