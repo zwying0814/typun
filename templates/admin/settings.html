@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1 class="page">站点设置</h1>
+<div class="card">
+  <form action="/admin/settings" method="post">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    {{range .Fields}}
+    <label class="field"><span>{{.Label}} <code class="muted" style="font-size:11px;">{{.Key}}</code></span>
+      <input type="text" name="{{.Key}}" value="{{index $.Values .Key}}" style="max-width:100%;">
+    </label>
+    {{end}}
+    <button class="btn" type="submit">保存设置</button>
+  </form>
+</div>
+{{end}}

@@ -1,0 +1,40 @@
+{{define "content"}}
+<h1 class="page">评论管理</h1>
+<div class="card" style="padding:0;">
+  <table>
+    <thead><tr><th>ID</th><th>作者</th><th>内容</th><th>文章</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Comments}}
+      <tr>
+        <td>{{.ID}}</td>
+        <td>{{.Author}}</td>
+        <td style="max-width:280px;">{{.Content}}</td>
+        <td class="muted" style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{.ArticleTitle}}</td>
+        <td><span class="badge">{{.Status}}</span></td>
+        <td class="muted" style="font-size:12px;">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+        <td>
+          {{if ne .Status "approved"}}
+          <form class="inline" action="/admin/comments/{{.ID}}/status" method="post">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="status" value="approved">
+            <button class="btn ghost sm" type="submit">通过</button>
+          </form>
+          {{end}}
+          {{if ne .Status "spam"}}
+          <form class="inline" action="/admin/comments/{{.ID}}/status" method="post">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="status" value="spam">
+            <button class="btn ghost sm" type="submit">垃圾</button>
+          </form>
+          {{end}}
+          <form class="inline" action="/admin/comments/{{.ID}}/delete" method="post" onsubmit="return confirm('确定删除该评论？');">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <button class="btn danger sm" type="submit">删除</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="7" class="muted" style="text-align:center;padding:24px;">暂无评论</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

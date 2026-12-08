@@ -42,7 +42,9 @@ func main() {
 	// 后台：自包含登录页 + layout 页面
 	r.LoadStandalone("admin/login.html")
 	r.LoadWithLayout("admin/layout.html",
-		"admin/dashboard.html", "admin/users.html", "admin/user_form.html")
+		"admin/dashboard.html", "admin/users.html", "admin/user_form.html",
+		"admin/articles.html", "admin/article_form.html", "admin/metas.html",
+		"admin/comments.html", "admin/settings.html")
 
 	store := repo.New(gdb)
 	site := handler.NewSite(store, opts, r)

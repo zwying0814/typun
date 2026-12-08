@@ -1,0 +1,82 @@
+{{define "content"}}
+<h1 class="page">分类与标签</h1>
+<div style="display:flex;gap:18px;flex-wrap:wrap;">
+  <!-- 分类 -->
+  <div class="card" style="flex:1;min-width:340px;">
+    <h2 style="font-size:15px;margin:0 0 12px;">分类</h2>
+    <table style="margin-bottom:16px;">
+      <thead><tr><th>名称</th><th>Slug</th><th>操作</th></tr></thead>
+      <tbody>
+      {{range .Categories}}
+        <tr>
+          <td>
+            <form class="inline" action="/admin/metas/{{.ID}}/edit" method="post" style="display:flex;gap:6px;">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <input type="text" name="name" value="{{.Name}}" style="max-width:120px;padding:4px 6px;">
+              <input type="text" name="slug" value="{{.Slug}}" style="max-width:110px;padding:4px 6px;">
+              <button class="btn ghost sm" type="submit">保存</button>
+            </form>
+          </td>
+          <td class="muted" style="font-size:12px;">
+            <form class="inline" action="/admin/metas/{{.ID}}/delete" method="post" onsubmit="return confirm('删除分类会同时移除其关联，确定？');">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <button class="btn danger sm" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+      {{else}}
+        <tr><td colspan="3" class="muted">暂无分类</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+    <form action="/admin/metas/new" method="post" style="border-top:1px solid var(--line);padding-top:14px;">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <input type="hidden" name="type" value="category">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input type="text" name="name" placeholder="分类名" required style="padding:7px 10px;">
+        <input type="text" name="slug" placeholder="slug（可空）" style="padding:7px 10px;">
+        <button class="btn sm" type="submit">+ 添加分类</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 标签 -->
+  <div class="card" style="flex:1;min-width:340px;">
+    <h2 style="font-size:15px;margin:0 0 12px;">标签</h2>
+    <table style="margin-bottom:16px;">
+      <thead><tr><th>名称</th><th>Slug</th><th>操作</th></tr></thead>
+      <tbody>
+      {{range .Tags}}
+        <tr>
+          <td>
+            <form class="inline" action="/admin/metas/{{.ID}}/edit" method="post" style="display:flex;gap:6px;">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <input type="text" name="name" value="{{.Name}}" style="max-width:120px;padding:4px 6px;">
+              <input type="text" name="slug" value="{{.Slug}}" style="max-width:110px;padding:4px 6px;">
+              <button class="btn ghost sm" type="submit">保存</button>
+            </form>
+          </td>
+          <td class="muted" style="font-size:12px;">
+            <form class="inline" action="/admin/metas/{{.ID}}/delete" method="post" onsubmit="return confirm('删除标签会同时移除其关联，确定？');">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <button class="btn danger sm" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+      {{else}}
+        <tr><td colspan="3" class="muted">暂无标签</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+    <form action="/admin/metas/new" method="post" style="border-top:1px solid var(--line);padding-top:14px;">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <input type="hidden" name="type" value="tag">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input type="text" name="name" placeholder="标签名" required style="padding:7px 10px;">
+        <input type="text" name="slug" placeholder="slug（可空）" style="padding:7px 10px;">
+        <button class="btn sm" type="submit">+ 添加标签</button>
+      </div>
+    </form>
+  </div>
+</div>
+{{end}}

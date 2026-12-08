@@ -1,0 +1,69 @@
+{{define "content"}}
+<h1 class="page">{{if eq .Mode "edit"}}编辑文章{{else}}新建文章{{end}}</h1>
+{{if .Error}}<div class="alert err">{{.Error}}</div>{{end}}
+<form action="{{if eq .Mode "edit"}}/admin/articles/{{.Edit.ID}}/edit{{else}}/admin/articles/new{{end}}" method="post">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;">
+    <!-- 主编辑区 -->
+    <div style="flex:2;min-width:320px;">
+      <div class="card">
+        <label class="field"><span>标题</span>
+          <input type="text" name="title" value="{{if .Edit}}{{.Edit.Title}}{{end}}" style="max-width:100%;font-size:16px;" required>
+        </label>
+        <label class="field"><span>Slug（留空自动生成）</span>
+          <input type="text" name="slug" value="{{if .Edit}}{{.Edit.Slug}}{{end}}" style="max-width:100%;">
+        </label>
+        <label class="field"><span>正文（Markdown / HTML）</span>
+          <textarea name="content" rows="18" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6;">{{if .Edit}}{{.Edit.Content}}{{end}}</textarea>
+        </label>
+        <div style="display:flex;gap:10px;">
+          <button class="btn" type="submit">保存</button>
+          <a class="btn ghost" href="/admin/articles">取消</a>
+        </div>
+      </div>
+    </div>
+    <!-- 侧栏 -->
+    <div style="flex:1;min-width:240px;">
+      <div class="card">
+        <label class="field"><span>状态</span>
+          <select name="status">
+            {{$st := "draft"}}{{if .Edit}}{{$st = .Edit.Status}}{{end}}
+            <option value="publish" {{if eq $st "publish"}}selected{{end}}>已发布</option>
+            <option value="draft" {{if eq $st "draft"}}selected{{end}}>草稿</option>
+            <option value="hidden" {{if eq $st "hidden"}}selected{{end}}>隐藏</option>
+          </select>
+        </label>
+        <label class="field"><span>正文类型</span>
+          <select name="content_type">
+            {{$ct := "markdown"}}{{if .Edit}}{{$ct = .Edit.ContentType}}{{end}}
+            <option value="markdown" {{if eq $ct "markdown"}}selected{{end}}>Markdown</option>
+            <option value="html" {{if eq $ct "html"}}selected{{end}}>HTML</option>
+          </select>
+        </label>
+        <label class="field"><span>Emoji</span>
+          <input type="text" name="emoji" value="{{if .Edit}}{{.Edit.Emoji}}{{end}}" style="max-width:100%;">
+        </label>
+        <label class="field"><span>摘要（可选）</span>
+          <textarea name="excerpt" rows="3" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;">{{if .Edit}}{{.Edit.Excerpt}}{{end}}</textarea>
+        </label>
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;margin-bottom:8px;">分类</div>
+        {{range .Categories}}
+        <label style="display:block;font-size:13px;margin-bottom:5px;">
+          <input type="checkbox" name="metas" value="{{.ID}}" {{if $.MetaSet}}{{if index $.MetaSet .ID}}checked{{end}}{{end}}> {{.Name}}
+        </label>
+        {{else}}<div class="muted">暂无分类</div>{{end}}
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;margin-bottom:8px;">标签</div>
+        {{range .Tags}}
+        <label style="display:block;font-size:13px;margin-bottom:5px;">
+          <input type="checkbox" name="metas" value="{{.ID}}" {{if $.MetaSet}}{{if index $.MetaSet .ID}}checked{{end}}{{end}}> {{.Name}}
+        </label>
+        {{else}}<div class="muted">暂无标签</div>{{end}}
+      </div>
+    </div>
+  </div>
+</form>
+{{end}}

@@ -37,7 +37,8 @@ func setupAdmin(t *testing.T) (*gin.Engine, *gorm.DB) {
 	root, _ := filepath.Abs(filepath.Join("..", "..", ".."))
 	r := render.New(filepath.Join(root, "templates"))
 	r.LoadStandalone("admin/login.html")
-	r.LoadWithLayout("admin/layout.html", "admin/dashboard.html", "admin/users.html", "admin/user_form.html")
+	r.LoadWithLayout("admin/layout.html", "admin/dashboard.html", "admin/users.html", "admin/user_form.html",
+		"admin/articles.html", "admin/article_form.html", "admin/metas.html", "admin/comments.html", "admin/settings.html")
 
 	store := repo.New(gdb)
 	opts := option.New(gdb)
@@ -52,6 +53,20 @@ func setupAdmin(t *testing.T) (*gin.Engine, *gorm.DB) {
 	engine.POST("/admin/logout", h.Logout)
 	grp := engine.Group("/admin", auth.RequireLogin("/admin/login"))
 	grp.GET("", h.Dashboard)
+	ed := engine.Group("/admin", auth.RequireRole("/admin/login", model.RoleAdmin, model.RoleEditor))
+	ed.GET("/articles", h.Articles)
+	ed.GET("/articles/new", h.ArticleNewPage)
+	ed.POST("/articles/new", h.ArticleCreate)
+	ed.GET("/articles/:id/edit", h.ArticleEditPage)
+	ed.POST("/articles/:id/edit", h.ArticleUpdate)
+	ed.POST("/articles/:id/delete", h.ArticleDelete)
+	ed.GET("/metas", h.Metas)
+	ed.POST("/metas/new", h.MetaCreate)
+	ed.POST("/metas/:id/edit", h.MetaUpdate)
+	ed.POST("/metas/:id/delete", h.MetaDelete)
+	ed.GET("/comments", h.Comments)
+	ed.POST("/comments/:id/status", h.CommentStatus)
+	ed.POST("/comments/:id/delete", h.CommentDelete)
 	adm := engine.Group("/admin", auth.RequireRole("/admin/login", model.RoleAdmin))
 	adm.GET("/users", h.Users)
 	adm.GET("/users/new", h.UserNewPage)
@@ -59,6 +74,8 @@ func setupAdmin(t *testing.T) (*gin.Engine, *gorm.DB) {
 	adm.GET("/users/:id/edit", h.UserEditPage)
 	adm.POST("/users/:id/edit", h.UserUpdate)
 	adm.POST("/users/:id/delete", h.UserDelete)
+	adm.GET("/settings", h.Settings)
+	adm.POST("/settings", h.SettingsSave)
 	return engine, gdb
 }
 
