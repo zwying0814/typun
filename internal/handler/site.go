@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"typun/internal/model"
+	"typun/internal/option"
 	"typun/internal/render"
 	"typun/internal/repo"
 	"typun/internal/service"
@@ -18,16 +19,18 @@ type Site struct {
 	store     *repo.Store
 	content   *service.Content
 	guestbook *service.Guestbook
+	options   *option.Options
 	r         *render.Renderer
 }
 
 // NewSite 构造前台 handler 集合。
-func NewSite(store *repo.Store, r *render.Renderer) *Site {
+func NewSite(store *repo.Store, opts *option.Options, r *render.Renderer) *Site {
 	gb := service.NewGuestbook(toServiceMessages(InitialMessages))
 	return &Site{
 		store:     store,
 		content:   service.NewContent(store),
 		guestbook: gb,
+		options:   opts,
 		r:         r,
 	}
 }
@@ -48,13 +51,16 @@ func fromServiceMessages(list []service.Message) []view.Message {
 	return out
 }
 
-// Page 是 render.Page 的薄封装，减少 handler 内重复导入。
-func Page(nav, title string, data gin.H) gin.H { return render.Page(nav, title, data) }
+// Page 是 render.Page 的薄封装，并注入站点信息，减少 handler 内重复。
+func (s *Site) Page(nav, title string, data gin.H) gin.H {
+	data["Site"] = s.options.SiteInfo()
+	return render.Page(nav, title, data)
+}
 
 // ---- 首页 ----
 func (s *Site) Index(c *gin.Context) {
 	arts := s.store.RecentPublished(5)
-	s.r.Render(c, "index.html", http.StatusOK, Page("home", "阿卷的博客", gin.H{
+	s.r.Render(c, "index.html", http.StatusOK, s.Page("home", s.options.SiteInfo().Title, gin.H{
 		"Posts": s.content.BuildViews(arts), "Projects": Projects,
 	}))
 }
@@ -63,7 +69,7 @@ func (s *Site) Index(c *gin.Context) {
 func (s *Site) Articles(c *gin.Context) {
 	views := s.content.BuildViews(s.store.AllPublished())
 	q := strings.TrimSpace(c.Query("q"))
-	s.r.Render(c, "articles.html", http.StatusOK, Page("articles", "所有文章", gin.H{
+	s.r.Render(c, "articles.html", http.StatusOK, s.Page("articles", "所有文章", gin.H{
 		"Posts":          views,
 		"AllCategories":  s.store.MetasByType("category"),
 		"AllTags":        s.store.MetasByType("tag"),
@@ -79,13 +85,13 @@ func (s *Site) Category(c *gin.Context) {
 	slug := c.Param("slug")
 	m, err := s.store.MetaBySlug("category", slug)
 	if err != nil {
-		s.r.Render(c, "404.html", http.StatusNotFound, Page("", "页面不存在", gin.H{}))
+		s.r.Render(c, "404.html", http.StatusNotFound, s.Page("", "页面不存在", gin.H{}))
 		return
 	}
 	// 分类页返回“全部文章”，由前端标签页按分类过滤（对齐 ajuan 的分类切换体验）
 	views := s.content.BuildViews(s.store.AllPublished())
 	q := strings.TrimSpace(c.Query("q"))
-	s.r.Render(c, "articles.html", http.StatusOK, Page("articles", m.Name, gin.H{
+	s.r.Render(c, "articles.html", http.StatusOK, s.Page("articles", m.Name, gin.H{
 		"Posts":          views,
 		"AllCategories":  s.store.MetasByType("category"),
 		"AllTags":        s.store.MetasByType("tag"),
@@ -101,13 +107,13 @@ func (s *Site) Tag(c *gin.Context) {
 	slug := c.Param("slug")
 	m, err := s.store.MetaBySlug("tag", slug)
 	if err != nil {
-		s.r.Render(c, "404.html", http.StatusNotFound, Page("", "页面不存在", gin.H{}))
+		s.r.Render(c, "404.html", http.StatusNotFound, s.Page("", "页面不存在", gin.H{}))
 		return
 	}
 	ids := s.store.ArticleIDsByMid(m.ID)
 	views := s.content.BuildViews(s.store.PublishedByIDs(ids))
 	q := strings.TrimSpace(c.Query("q"))
-	s.r.Render(c, "articles.html", http.StatusOK, Page("articles", m.Name, gin.H{
+	s.r.Render(c, "articles.html", http.StatusOK, s.Page("articles", m.Name, gin.H{
 		"Posts":          views,
 		"AllCategories":  s.store.MetasByType("category"),
 		"AllTags":        s.store.MetasByType("tag"),
@@ -123,11 +129,11 @@ func (s *Site) Tag(c *gin.Context) {
 func (s *Site) ArticleDetail(c *gin.Context) {
 	a, err := s.store.PublishedBySlug(c.Param("slug"))
 	if err != nil {
-		s.r.Render(c, "404.html", http.StatusNotFound, Page("", "页面不存在", gin.H{}))
+		s.r.Render(c, "404.html", http.StatusNotFound, s.Page("", "页面不存在", gin.H{}))
 		return
 	}
 	v := s.content.BuildDetail(a)
-	s.r.Render(c, "article.html", http.StatusOK, Page("articles", a.Title, gin.H{"Article": v}))
+	s.r.Render(c, "article.html", http.StatusOK, s.Page("articles", a.Title, gin.H{"Article": v}))
 }
 
 // ---- 提交评论（htmx 局部替换评论列表）----
@@ -161,20 +167,20 @@ func (s *Site) PostComment(c *gin.Context) {
 
 // ---- 其他静态页 ----
 func (s *Site) Works(c *gin.Context) {
-	s.r.Render(c, "works.html", http.StatusOK, Page("works", "作品", gin.H{"Projects": Projects}))
+	s.r.Render(c, "works.html", http.StatusOK, s.Page("works", "作品", gin.H{"Projects": Projects}))
 }
 
 func (s *Site) Links(c *gin.Context) {
-	s.r.Render(c, "links.html", http.StatusOK, Page("links", "好站", gin.H{"Sites": Sites}))
+	s.r.Render(c, "links.html", http.StatusOK, s.Page("links", "好站", gin.H{"Sites": Sites}))
 }
 
 func (s *Site) About(c *gin.Context) {
-	s.r.Render(c, "about.html", http.StatusOK, Page("about", "关于", gin.H{}))
+	s.r.Render(c, "about.html", http.StatusOK, s.Page("about", "关于", gin.H{}))
 }
 
 // ---- 留言板 ----
 func (s *Site) Guestbook(c *gin.Context) {
-	s.r.Render(c, "guestbook.html", http.StatusOK, Page("guestbook", "留言板", gin.H{
+	s.r.Render(c, "guestbook.html", http.StatusOK, s.Page("guestbook", "留言板", gin.H{
 		"Messages": fromServiceMessages(s.guestbook.List()),
 	}))
 }
@@ -188,5 +194,5 @@ func (s *Site) PostGuestbook(c *gin.Context) {
 
 // ---- 404 ----
 func (s *Site) NotFound(c *gin.Context) {
-	s.r.Render(c, "404.html", http.StatusNotFound, Page("", "页面不存在", gin.H{}))
+	s.r.Render(c, "404.html", http.StatusNotFound, s.Page("", "页面不存在", gin.H{}))
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{.Title}} | Zwy.Life</title>
+  <title>{{.Title}} | {{.Site.Slogan}}</title>
   <!-- 首帧前给 <html> 打上 js 标记：只有 JS 可用且用户未要求减少动效时，
        才让 CSS 预隐藏 [data-reveal]/[data-stagger] 子项，避免“先显示再回退”的闪烁 -->
   <script>
@@ -30,9 +30,9 @@
       <header class="site-header" id="site-header">
         <div class="header-inner">
           <a href="/" class="brand">
-            <span class="brand-name">阿卷</span>
+            <span class="brand-name">{{.Site.Brand}}</span>
             <span class="brand-dot" aria-hidden="true"></span>
-            <span class="brand-sub">Veen Blog</span>
+            <span class="brand-sub">{{.Site.BrandSub}}</span>
           </a>
 
           <nav class="nav" aria-label="主导航">
@@ -83,13 +83,13 @@
       <footer class="site-footer">
         <div class="footer-inner">
           <p style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-            <span>2020–2026 © 赵阿卷</span>
+            <span>{{.Site.FooterText}}</span>
             <span class="footer-sep" style="display:none;color:var(--line);margin:0 8px;">·</span>
-            <span class="footer-quote">莫道桑榆晚，为霞尚满天。</span>
+            <span class="footer-quote">{{.Site.FooterQuote}}</span>
           </p>
           <div class="footer-links">
-            <a href="https://github.com/zwying0814" target="_blank" rel="noreferrer">GitHub</a>
-            <a href="mailto:hi@example.com" class="footer-email">Email</a>
+            <a href="{{.Site.GitHub}}" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="mailto:{{.Site.Email}}" class="footer-email">Email</a>
             <a href="#top">回到顶部</a>
           </div>
         </div>

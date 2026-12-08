@@ -13,6 +13,7 @@ import (
 	"gorm.io/gorm/logger"
 
 	"typun/internal/model"
+	"typun/internal/option"
 	"typun/internal/render"
 	"typun/internal/repo"
 )
@@ -36,6 +37,12 @@ func setupTestEngine(t *testing.T) *gin.Engine {
 	a := model.Article{Title: "你好", Slug: "hello", Status: "publish", ContentType: "markdown", Content: "# hi"}
 	gdb.Create(&a)
 
+	gdb.AutoMigrate(&model.Option{})
+	opts := option.New(gdb)
+	if err := opts.SeedDefaults(option.SiteDefaults, "site"); err != nil {
+		t.Fatalf("seed options: %v", err)
+	}
+
 	// templates 位于仓库根 templates/（测试工作目录为包目录，需回退两级）
 	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
@@ -45,7 +52,7 @@ func setupTestEngine(t *testing.T) *gin.Engine {
 	r.Load("index.html", "articles.html", "article.html", "works.html",
 		"links.html", "guestbook.html", "about.html", "404.html")
 
-	site := NewSite(repo.New(gdb), r)
+	site := NewSite(repo.New(gdb), opts, r)
 
 	engine := gin.New()
 	engine.Use(gin.Recovery())
@@ -129,5 +136,23 @@ func TestPostGuestbook(t *testing.T) {
 	}
 	if !strings.Contains(w.Body.String(), "你好呀") {
 		t.Fatal("guestbook fragment should contain message")
+	}
+}
+
+// TestSiteInfoRendered 验证站点信息由 Options 注入模板（而非模板硬编码）。
+func TestSiteInfoRendered(t *testing.T) {
+	engine := setupTestEngine(t)
+	req := httptest.NewRequest("GET", "/", nil)
+	w := httptest.NewRecorder()
+	engine.ServeHTTP(w, req)
+	body := w.Body.String()
+	if !strings.Contains(body, "Zwy.Life") {
+		t.Error("title should contain Site.Slogan from options")
+	}
+	if !strings.Contains(body, "2020–2026 © 赵阿卷") {
+		t.Error("footer should contain Site.FooterText from options")
+	}
+	if !strings.Contains(body, "github.com/zwying0814") {
+		t.Error("footer should contain Site.GitHub from options")
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"typun/internal/config"
 	"typun/internal/db"
 	"typun/internal/handler"
+	"typun/internal/option"
 	"typun/internal/render"
 	"typun/internal/repo"
 	"typun/internal/router"
@@ -22,6 +23,11 @@ func main() {
 	}
 	db.Seed(gdb)
 
+	opts := option.New(gdb)
+	if err := opts.SeedDefaults(option.SiteDefaults, "site"); err != nil {
+		log.Fatalf("seed options: %v", err)
+	}
+
 	gin.SetMode(ginMode(cfg.Mode))
 
 	r := render.New(cfg.TemplateDir)
@@ -29,7 +35,7 @@ func main() {
 		"links.html", "guestbook.html", "about.html", "404.html")
 
 	store := repo.New(gdb)
-	site := handler.NewSite(store, r)
+	site := handler.NewSite(store, opts, r)
 
 	engine := router.New(site, cfg.StaticDir)
 
